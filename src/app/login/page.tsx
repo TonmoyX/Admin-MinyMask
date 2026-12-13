@@ -70,7 +70,7 @@ export default function AdminLogin() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={192} height={192} className="size-12 shrink-0" />
           <div>
-            <h1 className="text-xl font-bold">MinyMask Admin</h1>
+            <h1 className="text-xl font-extrabold">Miny<span className="text-brand">Mask</span> Admin</h1>
             <p className="text-xs text-muted-foreground">Staff only · all actions are audited</p>
           </div>
         </div>

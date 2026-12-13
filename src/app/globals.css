@@ -157,6 +157,13 @@
 }
 
 @layer utilities {
+  /* Brand name: the neon logo's purple → blue → cyan (same colours in the app's brand-name.tsx) */
+  .text-brand {
+    background: linear-gradient(to right, #a855f7, #6366f1, #06b6d4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
   .text-gradient {
     background: linear-gradient(135deg, var(--foreground) 30%, var(--identity) 100%);
     -webkit-background-clip: text;

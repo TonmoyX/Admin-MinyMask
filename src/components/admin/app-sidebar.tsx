@@ -110,7 +110,7 @@ export function AppSidebar({ online }: { online: number | null }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={192} height={192} className="size-8 shrink-0" />
           <div className="leading-tight group-data-[collapsible=icon]:hidden">
-            <div className="font-heading font-bold">MinyMask</div>
+            <div className="font-heading font-extrabold">Miny<span className="text-brand">Mask</span></div>
             <div className="text-[11px] text-muted-foreground">Control panel</div>
           </div>
         </Link>
