@@ -45,7 +45,7 @@ export default function AdsOverviewPage() {
 
   return (
     <>
-      <PageHeader title="Ads overview" desc="Every campaign on DualSphere. Pause or end any campaign — the advertiser sees your reason and can't turn a staff-paused campaign back on.">
+      <PageHeader title="Ads overview" desc="Every campaign on MinyMask. Pause or end any campaign — the advertiser sees your reason and can't turn a staff-paused campaign back on.">
         <FilterChips<Range> value={range} onChange={setRange} options={[{ v: "today", label: "Today" }, { v: "7d", label: "7 days" }, { v: "30d", label: "30 days" }, { v: "lifetime", label: "Lifetime" }]} />
       </PageHeader>
 

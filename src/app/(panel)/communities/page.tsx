@@ -247,7 +247,7 @@ export default function CommunitiesAdminPage() {
 
   return (
     <>
-      <PageHeader title="Communities" desc="Every community on DualSphere. Community owners and mods never get Admin Panel access, and can't unmask anonymous posts." />
+      <PageHeader title="Communities" desc="Every community on MinyMask. Community owners and mods never get Admin Panel access, and can't unmask anonymous posts." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <form onSubmit={(e) => { e.preventDefault(); setSearch(q.trim()); setPage(1); }} className="relative w-full max-w-xs">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />

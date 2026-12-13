@@ -10,8 +10,8 @@ const display = Plus_Jakarta_Sans({ variable: "--font-display", subsets: ["latin
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "DualSphere Admin", template: "%s · DualSphere Admin" },
-  description: "DualSphere control panel",
+  title: { default: "MinyMask Admin", template: "%s · MinyMask Admin" },
+  description: "MinyMask control panel",
   robots: { index: false, follow: false },
 };
 

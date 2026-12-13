@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Shield, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Spinner } from "@/components/admin/common";
@@ -68,9 +67,10 @@ export default function AdminLogin() {
         className="relative w-full max-w-sm space-y-4 rounded-2xl border bg-card p-7 shadow-2xl"
       >
         <div className="mb-2 flex items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-xl bg-warning/15 text-warning">{challenge ? <ShieldCheck /> : <Shield />}</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" width={192} height={192} className="size-12 shrink-0" />
           <div>
-            <h1 className="text-xl font-bold">DualSphere Admin</h1>
+            <h1 className="text-xl font-bold">MinyMask Admin</h1>
             <p className="text-xs text-muted-foreground">Staff only · all actions are audited</p>
           </div>
         </div>

@@ -1,6 +1,6 @@
-# DualSphere — Admin Panel
+# MinyMask — Admin Panel
 
-The staff dashboard for **DualSphere**, a social network with both identity-based and anonymous posting. Admins and moderators use it to moderate content, manage users, configure the platform and run audited security actions.
+The staff dashboard for **MinyMask**, a social network with both identity-based and anonymous posting. Admins and moderators use it to moderate content, manage users, configure the platform and run audited security actions.
 
 This repo is one of three:
 
@@ -55,7 +55,7 @@ Every staff action is recorded in a hash-chained, HMAC-signed log. From the **Au
 
 ### Requirements
 - Node.js 20+
-- The **DualSphere backend** running
+- The **MinyMask backend** running
 - A staff account. The backend's seed script (`npm run db:seed`) creates the first admin from that repo's `.env`.
 
 ### Environment variables

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Activity, Ban, ExternalLink, FileText, Flag, Fingerprint, Image as ImageIcon, LayoutDashboard, LogOut, MessageSquare,
-  MessageSquareWarning, ScrollText, Settings, Shield, UserCog, Users, UsersRound, Megaphone, Store, Banknote, CreditCard, LineChart, BarChart3, ShieldAlert, Scale, FileSearch, ChevronDown, BadgeCheck } from "lucide-react";
+  MessageSquareWarning, ScrollText, Settings, UserCog, Users, UsersRound, Megaphone, Store, Banknote, CreditCard, LineChart, BarChart3, ShieldAlert, Scale, FileSearch, ChevronDown, BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -107,9 +107,10 @@ export function AppSidebar({ online }: { online: number | null }) {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <Link href="/" className="flex items-center gap-2 px-2 py-1.5">
-          <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-warning/15 text-warning"><Shield className="size-4" /></div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" width={192} height={192} className="size-8 shrink-0" />
           <div className="leading-tight group-data-[collapsible=icon]:hidden">
-            <div className="font-heading font-bold">DualSphere</div>
+            <div className="font-heading font-bold">MinyMask</div>
             <div className="text-[11px] text-muted-foreground">Control panel</div>
           </div>
         </Link>

@@ -52,7 +52,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* DualSphere palette — light (:root) and dark (.dark). Dark matches the system design doc. */
+/* MinyMask palette — light (:root) and dark (.dark). Dark matches the system design doc. */
 :root {
   --background: #f0f2f5;
   --foreground: #14141f;

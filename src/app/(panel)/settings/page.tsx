@@ -222,7 +222,7 @@ function SettingsForm({ saved }: { saved: Settings }) {
             return (
               <>
                 <AiUsage />
-                <Row label="AI assistant" desc="Master switch for DualSphere AI (chat and every AI tool below) on the website and the app.">
+                <Row label="AI assistant" desc="Master switch for MinyMask AI (chat and every AI tool below) on the website and the app.">
                   <Switch checked={ai.enabled} onCheckedChange={(v) => setAi({ enabled: v })} />
                 </Row>
                 <Row label="Requests per person per day" desc="Each chat message and each anonymity check uses one. 0 stops new requests for everyone."><Num value={ai.perDay} min={0} max={1000} onChange={(n) => setAi({ perDay: n })} /></Row>
