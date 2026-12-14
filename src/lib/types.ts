@@ -180,6 +180,9 @@ export interface Settings {
     visionModel: string;
     maxReplyTokens: number;
   };
-  /** Android app updates (missing on older APIs) */
-  app?: { latestVersionCode: number; latestVersionName: string; minVersionCode: number; apkUrl: string | null; releaseNotes: string };
+  /** Android app updates + the website's install card (missing on older APIs) */
+  app?: {
+    latestVersionCode: number; latestVersionName: string; minVersionCode: number; apkUrl: string | null; releaseNotes: string;
+    showOnLogin: boolean; showOnFeed: boolean; showOnMenu: boolean; installTitle: string; installText: string;
+  };
 }

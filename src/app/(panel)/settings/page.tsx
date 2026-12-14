@@ -37,7 +37,10 @@ export default function SettingsPage() {
   return <SettingsForm saved={data} />;
 }
 
-const NO_APP: NonNullable<Settings["app"]> = { latestVersionCode: 0, latestVersionName: "", minVersionCode: 0, apkUrl: null, releaseNotes: "" };
+const NO_APP: NonNullable<Settings["app"]> = {
+  latestVersionCode: 0, latestVersionName: "", minVersionCode: 0, apkUrl: null, releaseNotes: "",
+  showOnLogin: true, showOnFeed: true, showOnMenu: true, installTitle: "Get the Android app", installText: "Calls, notifications and chats on your phone.",
+};
 const NO_AI: NonNullable<Settings["ai"]> = {
   enabled: true, perDay: 20, imagesEnabled: true, maxImagesPerMessage: 4, voiceEnabled: true, anonCheckEnabled: true,
   chatModel: "openai/gpt-oss-120b", visionModel: "qwen/qwen3.8-27b", maxReplyTokens: 1500,
@@ -95,7 +98,7 @@ function AiUsage() {
 
 function SettingsForm({ saved }: { saved: Settings }) {
   const qc = useQueryClient();
-  const [s, setS] = useState<Settings>(() => ({ ...structuredClone(saved), app: saved.app ?? { ...NO_APP }, ai: saved.ai ?? { ...NO_AI } }));
+  const [s, setS] = useState<Settings>(() => ({ ...structuredClone(saved), app: { ...NO_APP, ...saved.app }, ai: saved.ai ?? { ...NO_AI } }));
   const [word, setWord] = useState("");
 
   const save = useMutation({
@@ -259,8 +262,21 @@ function SettingsForm({ saved }: { saved: Settings }) {
                 <Row label="Latest version code" desc="The build number of the new APK (Expo build page → Version code). 0 = nothing published."><Num value={app.latestVersionCode} min={0} max={1000000} onChange={(n) => setApp({ latestVersionCode: n })} /></Row>
                 <Row label="Version name" desc="Shown to people, e.g. 1.0.5."><Input value={app.latestVersionName} maxLength={20} placeholder="1.0.0" onChange={(e) => setApp({ latestVersionName: e.target.value })} /></Row>
                 <Row label="APK download link" desc="https:// link to the .apk (Expo build page → Install / Application archive)."><Input value={app.apkUrl ?? ""} placeholder="https://expo.dev/artifacts/eas/….apk" onChange={(e) => setApp({ apkUrl: e.target.value.trim() || null })} /></Row>
+                {app.apkUrl && !/\.apk($|\?)/i.test(app.apkUrl) && (
+                  <p className="my-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+                    This link opens a page, not an .apk file. The website can use it, but the update inside the app needs the direct
+                    link ending in .apk.
+                  </p>
+                )}
                 <Row label="What's new" desc="Shown in the update prompt."><Textarea value={app.releaseNotes} maxLength={1000} onChange={(e) => setApp({ releaseNotes: e.target.value })} /></Row>
                 <Row label="Force update below version code" desc="Builds older than this must update before they can use the app (for breaking changes). 0 = never force."><Num value={app.minVersionCode} min={0} max={1000000} onChange={(n) => setApp({ minVersionCode: n })} /></Row>
+                <h3 className="border-b pt-6 pb-3 text-sm font-semibold">Install card on the website</h3>
+                {!app.apkUrl && <p className="border-b py-4 text-sm text-muted-foreground">Add the APK download link above first. The card stays hidden without it.</p>}
+                <Row label="Show on the log-in page" desc="Under “Create new account”."><Switch checked={app.showOnLogin} onCheckedChange={(v) => setApp({ showOnLogin: v })} /></Row>
+                <Row label="Show beside the feed" desc="Left side, under the feed filter (computers and large tablets)."><Switch checked={app.showOnFeed} onCheckedChange={(v) => setApp({ showOnFeed: v })} /></Row>
+                <Row label="Show in the phone menu" desc="Opens from the profile icon in the bottom bar, under the profile card."><Switch checked={app.showOnMenu} onCheckedChange={(v) => setApp({ showOnMenu: v })} /></Row>
+                <Row label="Card title"><Input value={app.installTitle} maxLength={40} placeholder="Get the Android app" onChange={(e) => setApp({ installTitle: e.target.value })} /></Row>
+                <Row label="Card text" desc="One short line under the title. Optional."><Input value={app.installText} maxLength={120} onChange={(e) => setApp({ installText: e.target.value })} /></Row>
                 {saveBar("app")}
               </>
             );
