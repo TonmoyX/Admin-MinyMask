@@ -40,7 +40,7 @@ export default function SettingsPage() {
 const isApk = (url: string) => /\.apk($|\?)/i.test(url);
 const NO_APP: NonNullable<Settings["app"]> = {
   latestVersionCode: 0, latestVersionName: "", minVersionCode: 0, apkUrl: null, releaseNotes: "", installUrl: null,
-  showOnLogin: true, showOnFeed: true, showOnMenu: true, installTitle: "Get the Android app", installText: "Calls, notifications and chats on your phone.",
+  showOnLogin: true, showOnFeed: true, showOnMenu: true, installTitle: "Get the Android app", installText: "Be no one. Anonymous posts and group chats, private AI, messages and calls.",
 };
 const NO_AI: NonNullable<Settings["ai"]> = {
   enabled: true, perDay: 20, imagesEnabled: true, maxImagesPerMessage: 4, voiceEnabled: true, anonCheckEnabled: true,
