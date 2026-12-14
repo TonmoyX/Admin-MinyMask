@@ -37,8 +37,9 @@ export default function SettingsPage() {
   return <SettingsForm saved={data} />;
 }
 
+const isApk = (url: string) => /\.apk($|\?)/i.test(url);
 const NO_APP: NonNullable<Settings["app"]> = {
-  latestVersionCode: 0, latestVersionName: "", minVersionCode: 0, apkUrl: null, releaseNotes: "",
+  latestVersionCode: 0, latestVersionName: "", minVersionCode: 0, apkUrl: null, releaseNotes: "", installUrl: null,
   showOnLogin: true, showOnFeed: true, showOnMenu: true, installTitle: "Get the Android app", installText: "Calls, notifications and chats on your phone.",
 };
 const NO_AI: NonNullable<Settings["ai"]> = {
@@ -254,24 +255,31 @@ function SettingsForm({ saved }: { saved: Settings }) {
             const setApp = (patch: Partial<typeof app>) => set("app", patch);
             return (
               <>
-                <p className="border-b py-4 text-sm text-muted-foreground">
-                  Publish a new APK: copy its <b>version code</b> and <b>APK link</b> from the Expo build page and save. Everyone on an older
+                <h3 className="pt-5 text-sm font-semibold">App update: people who already have the app</h3>
+                <p className="border-b pt-1 pb-4 text-sm text-muted-foreground">
+                  Publish a new APK: copy its <b>version code</b> and <b>.apk link</b> from the Expo build page and save. Everyone on an older
                   build gets an &quot;Update available&quot; prompt in the app and can download and install it from there. Small fixes reach the
                   app automatically (over-the-air) and don&apos;t need anything here.
                 </p>
                 <Row label="Latest version code" desc="The build number of the new APK (Expo build page → Version code). 0 = nothing published."><Num value={app.latestVersionCode} min={0} max={1000000} onChange={(n) => setApp({ latestVersionCode: n })} /></Row>
                 <Row label="Version name" desc="Shown to people, e.g. 1.0.5."><Input value={app.latestVersionName} maxLength={20} placeholder="1.0.0" onChange={(e) => setApp({ latestVersionName: e.target.value })} /></Row>
-                <Row label="APK download link" desc="https:// link to the .apk (Expo build page → Install / Application archive)."><Input value={app.apkUrl ?? ""} placeholder="https://expo.dev/artifacts/eas/….apk" onChange={(e) => setApp({ apkUrl: e.target.value.trim() || null })} /></Row>
-                {app.apkUrl && !/\.apk($|\?)/i.test(app.apkUrl) && (
+                <Row label="Update link" desc="The app downloads this file to update itself. Direct https:// link to the .apk (Expo build page → Application archive)."><Input value={app.apkUrl ?? ""} placeholder="https://expo.dev/artifacts/eas/….apk" onChange={(e) => setApp({ apkUrl: e.target.value.trim() || null })} /></Row>
+                {app.apkUrl && !isApk(app.apkUrl) && (
                   <p className="my-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
-                    This link opens a page, not an .apk file. The website can use it, but the update inside the app needs the direct
-                    link ending in .apk.
+                    This link opens a page, not an .apk file, so the app can&apos;t update from it. Use the direct link ending in .apk.
                   </p>
                 )}
                 <Row label="What's new" desc="Shown in the update prompt."><Textarea value={app.releaseNotes} maxLength={1000} onChange={(e) => setApp({ releaseNotes: e.target.value })} /></Row>
                 <Row label="Force update below version code" desc="Builds older than this must update before they can use the app (for breaking changes). 0 = never force."><Num value={app.minVersionCode} min={0} max={1000000} onChange={(n) => setApp({ minVersionCode: n })} /></Row>
-                <h3 className="border-b pt-6 pb-3 text-sm font-semibold">Install card on the website</h3>
-                {!app.apkUrl && <p className="border-b py-4 text-sm text-muted-foreground">Add the APK download link above first. The card stays hidden without it.</p>}
+                <h3 className="pt-8 text-sm font-semibold">Website install: new people</h3>
+                <p className="border-b pt-1 pb-4 text-sm text-muted-foreground">The &quot;Get the Android app&quot; card on the website.</p>
+                <Row label="Install link" desc="What the card downloads. Leave empty to use the update link above."><Input value={app.installUrl ?? ""} placeholder={app.apkUrl ?? "https://….apk"} onChange={(e) => setApp({ installUrl: e.target.value.trim() || null })} /></Row>
+                {app.installUrl && !isApk(app.installUrl) && (
+                  <p className="my-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+                    This link opens a page. People will have to find the download there; a direct link ending in .apk downloads right away.
+                  </p>
+                )}
+                {!app.installUrl && !app.apkUrl && <p className="border-b py-4 text-sm text-muted-foreground">No link yet, so the card is hidden.</p>}
                 <Row label="Show on the log-in page" desc="Under “Create new account”."><Switch checked={app.showOnLogin} onCheckedChange={(v) => setApp({ showOnLogin: v })} /></Row>
                 <Row label="Show beside the feed" desc="Left side, under the feed filter (computers and large tablets)."><Switch checked={app.showOnFeed} onCheckedChange={(v) => setApp({ showOnFeed: v })} /></Row>
                 <Row label="Show in the phone menu" desc="Opens from the profile icon in the bottom bar, under the profile card."><Switch checked={app.showOnMenu} onCheckedChange={(v) => setApp({ showOnMenu: v })} /></Row>
