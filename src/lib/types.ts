@@ -179,6 +179,10 @@ export interface Settings {
     chatModel: string;
     visionModel: string;
     maxReplyTokens: number;
+    webSearchEnabled: boolean;
+    imageCreateEnabled: boolean;
+    imagesPerDay: number;
+    imageModel: string;
   };
   /** Android app updates + the website's install card (missing on older APIs) */
   app?: {

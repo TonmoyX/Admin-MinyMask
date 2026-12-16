@@ -45,10 +45,13 @@ const NO_APP: NonNullable<Settings["app"]> = {
 const NO_AI: NonNullable<Settings["ai"]> = {
   enabled: true, perDay: 20, imagesEnabled: true, maxImagesPerMessage: 4, voiceEnabled: true, anonCheckEnabled: true,
   chatModel: "openai/gpt-oss-120b", visionModel: "qwen/qwen3.8-27b", maxReplyTokens: 1500,
+  webSearchEnabled: true, imageCreateEnabled: true, imagesPerDay: 5, imageModel: "@cf/black-forest-labs/flux-2-klein-4b",
 };
 type AiStats = {
   provider: "groq" | "demo" | null;
-  today: { requests: number; users: number; capped: number };
+  /** The server has a Cloudflare Workers AI token (missing on older APIs) */
+  pictures?: boolean;
+  today: { requests: number; users: number; capped: number; pictures?: number };
   last7Days: { day: string; requests: number; users: number }[];
   saved: { chats: number; messages: number; owners: number };
 };
@@ -67,11 +70,17 @@ function AiUsage() {
             : "No GROQ_API_KEY on the server — the AI is off for everyone until it's added in the server environment."}
         </p>
       )}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {data.provider === "groq" && data.pictures === false && (
+        <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+          No CLOUDFLARE_AI_API_TOKEN on the server, so creating pictures is off until it&apos;s added in the server environment.
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
           ["Requests today", data.today.requests],
           ["People using AI today", data.today.users],
           ["Hit today's limit", data.today.capped],
+          ["Pictures made today", data.today.pictures ?? 0],
           ["Saved chats", data.saved.chats],
         ].map(([label, n]) => (
           <div key={label} className="rounded-lg border bg-background px-3 py-2.5">
@@ -99,7 +108,7 @@ function AiUsage() {
 
 function SettingsForm({ saved }: { saved: Settings }) {
   const qc = useQueryClient();
-  const [s, setS] = useState<Settings>(() => ({ ...structuredClone(saved), app: { ...NO_APP, ...saved.app }, ai: saved.ai ?? { ...NO_AI } }));
+  const [s, setS] = useState<Settings>(() => ({ ...structuredClone(saved), app: { ...NO_APP, ...saved.app }, ai: { ...NO_AI, ...saved.ai } }));
   const [word, setWord] = useState("");
 
   const save = useMutation({
@@ -234,6 +243,13 @@ function SettingsForm({ saved }: { saved: Settings }) {
                   <Switch checked={ai.imagesEnabled} onCheckedChange={(v) => setAi({ imagesEnabled: v })} />
                 </Row>
                 <Row label="Pictures per message"><Num value={ai.maxImagesPerMessage} min={1} max={4} onChange={(n) => setAi({ maxImagesPerMessage: n })} /></Row>
+                <Row label="Web search" desc="The AI looks things up when a question needs current facts, and people get a Search button. Uses the Groq key.">
+                  <Switch checked={ai.webSearchEnabled} onCheckedChange={(v) => setAi({ webSearchEnabled: v })} />
+                </Row>
+                <Row label="Create pictures" desc="The AI makes pictures from a description. Sexual, hateful, fake-document and real-person pictures are refused.">
+                  <Switch checked={ai.imageCreateEnabled} onCheckedChange={(v) => setAi({ imageCreateEnabled: v })} />
+                </Row>
+                <Row label="Pictures made per person per day" desc="Each one also uses a normal AI request. Cloudflare's free plan covers roughly 95 pictures a day for the whole site."><Num value={ai.imagesPerDay} min={0} max={200} onChange={(n) => setAi({ imagesPerDay: n })} /></Row>
                 <Row label="Voice input" desc="Speak instead of typing (speech is turned into text, not stored). Capped at 60 recordings an hour per person.">
                   <Switch checked={ai.voiceEnabled} onCheckedChange={(v) => setAi({ voiceEnabled: v })} />
                 </Row>
@@ -241,7 +257,8 @@ function SettingsForm({ saved }: { saved: Settings }) {
                   <Switch checked={ai.anonCheckEnabled} onCheckedChange={(v) => setAi({ anonCheckEnabled: v })} />
                 </Row>
                 <Row label="Chat model" desc="Groq model id for replies and anonymity checks."><Input value={ai.chatModel} maxLength={80} onChange={(e) => setAi({ chatModel: e.target.value })} /></Row>
-                <Row label="Picture model" desc="Groq vision model that reads attached pictures."><Input value={ai.visionModel} maxLength={80} onChange={(e) => setAi({ visionModel: e.target.value })} /></Row>
+                <Row label="Picture reader" desc="Groq vision model that reads attached pictures."><Input value={ai.visionModel} maxLength={80} onChange={(e) => setAi({ visionModel: e.target.value })} /></Row>
+                <Row label="Picture maker" desc="Cloudflare Workers AI model id that creates pictures."><Input value={ai.imageModel} maxLength={80} onChange={(e) => setAi({ imageModel: e.target.value })} /></Row>
                 <Row label="Max reply length (tokens)" desc="Longer replies use more of the provider's free quota."><Num value={ai.maxReplyTokens} min={200} max={8000} step={100} onChange={(n) => setAi({ maxReplyTokens: n })} /></Row>
                 {saveBar("ai")}
               </>
