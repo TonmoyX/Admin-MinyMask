@@ -72,6 +72,7 @@ function ReportCard({ r }: { r: Report }) {
         <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {isUser && <Badge variant="outline" className="text-[10px]">Profile</Badge>}
           {r.targetType === "message" && <Badge variant="outline" className="text-[10px]">Private message · only this message is visible</Badge>}
+          {r.target.autoReply && <Badge variant="outline" className="text-[10px]" title="Written by the AI while this person was away, not typed by them">AI reply</Badge>}
           {r.target.visibility && <VisibilityPill v={r.target.visibility} />}
           {r.target.author ? <span>by @{r.target.author}</span> : <span className="text-anon">Anonymous author</span>}
           {r.target.isRemoved && <StatusPill status={isUser ? "banned" : "removed"} />}

@@ -93,6 +93,8 @@ export interface Report {
     anon?: "comment" | "post" | null;
     visibility?: "identity" | "anonymous";
     reportsCount?: number;
+    /** Messages: written by the AI while the sender was away. */
+    autoReply?: boolean;
     postId?: string;
     profile?: string; // reported profile's username
     media?: { url: string; type: string }[];
@@ -187,6 +189,9 @@ export interface Settings {
     imageCreateEnabled: boolean;
     imagesPerDay: number;
     imageModel: string;
+    autoReplyEnabled: boolean;
+    autoReplyWaitSeconds: number;
+    autoRepliesPerDay: number;
   };
   /** Android app updates + the website's install card (missing on older APIs) */
   app?: {

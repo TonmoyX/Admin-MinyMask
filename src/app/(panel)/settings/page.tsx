@@ -46,6 +46,7 @@ const NO_AI: NonNullable<Settings["ai"]> = {
   enabled: true, perDay: 20, imagesEnabled: true, maxImagesPerMessage: 4, voiceEnabled: true, anonCheckEnabled: true,
   chatModel: "openai/gpt-oss-120b", visionModel: "qwen/qwen3.8-27b", maxReplyTokens: 1500,
   webSearchEnabled: true, imageCreateEnabled: true, imagesPerDay: 5, imageModel: "@cf/black-forest-labs/flux-2-klein-4b",
+  autoReplyEnabled: true, autoReplyWaitSeconds: 60, autoRepliesPerDay: 30,
 };
 type AiStats = {
   provider: "groq" | "demo" | null;
@@ -256,6 +257,11 @@ function SettingsForm({ saved }: { saved: Settings }) {
                 <Row label="Anonymity check" desc="“Could this reveal who you are?” button on anonymous drafts.">
                   <Switch checked={ai.anonCheckEnabled} onCheckedChange={(v) => setAi({ anonCheckEnabled: v })} />
                 </Row>
+                <Row label="AI reply when away" desc="People can let the AI answer their one-to-one chats while they aren't using MinyMask. Off for everyone until they turn it on; messages are marked “AI reply”.">
+                  <Switch checked={ai.autoReplyEnabled} onCheckedChange={(v) => setAi({ autoReplyEnabled: v })} />
+                </Row>
+                <Row label="Wait before an AI reply (seconds)" desc="Gives the person time to answer first."><Num value={ai.autoReplyWaitSeconds} min={10} max={1800} step={10} onChange={(n) => setAi({ autoReplyWaitSeconds: n })} /></Row>
+                <Row label="AI replies per person per day" desc="Over all their chats. They share the Groq quota with the assistant."><Num value={ai.autoRepliesPerDay} min={0} max={500} onChange={(n) => setAi({ autoRepliesPerDay: n })} /></Row>
                 <Row label="Chat model" desc="Groq model id for replies and anonymity checks."><Input value={ai.chatModel} maxLength={80} onChange={(e) => setAi({ chatModel: e.target.value })} /></Row>
                 <Row label="Picture reader" desc="Groq vision model that reads attached pictures."><Input value={ai.visionModel} maxLength={80} onChange={(e) => setAi({ visionModel: e.target.value })} /></Row>
                 <Row label="Picture maker" desc="Cloudflare Workers AI model id that creates pictures."><Input value={ai.imageModel} maxLength={80} onChange={(e) => setAi({ imageModel: e.target.value })} /></Row>
