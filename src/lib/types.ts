@@ -65,7 +65,9 @@ export interface AdminComment {
   postId: string;
   parentId: string | null;
   content: string;
-  author: string;
+  author: string | null;
+  /** No author: written anonymously ("comment"), or by the anonymous post's own author ("post"). Says where to look up. */
+  anon?: "comment" | "post" | null;
   likesCount: number;
   isRemoved: boolean;
   createdAt: string;
@@ -87,6 +89,8 @@ export interface Report {
     content: string | null;
     isRemoved: boolean | null;
     author: string | null;
+    /** Reported comments: anonymous comment ("comment") or the anonymous post's author ("post"). */
+    anon?: "comment" | "post" | null;
     visibility?: "identity" | "anonymous";
     reportsCount?: number;
     postId?: string;

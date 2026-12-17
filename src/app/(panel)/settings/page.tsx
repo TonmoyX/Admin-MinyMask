@@ -170,7 +170,7 @@ function SettingsForm({ saved }: { saved: Settings }) {
         <TabsContent value="features" className="rounded-xl border bg-card px-5 py-2">
           {([
             ["registrationEnabled", "Open registration", "Allow new accounts to sign up."],
-            ["anonymousPostingEnabled", "Anonymous posting", "Turn the anonymous mode on or off platform-wide."],
+            ["anonymousPostingEnabled", "Anonymous posts and comments", "Turn the anonymous mode on or off platform-wide."],
             ["commentsEnabled", "Comments", "Allow commenting and replies."],
             ["mediaUploadsEnabled", "Media uploads", "Allow image/video uploads (Cloudflare R2)."],
             ["messagingEnabled", "Direct messages", "Allow members to send private messages and create group chats."],
@@ -193,7 +193,7 @@ function SettingsForm({ saved }: { saved: Settings }) {
           <Row label="Attachments per post"><Num value={s.limits.maxMediaPerPost} min={0} max={10} onChange={(n) => set("limits", { maxMediaPerPost: n })} /></Row>
           <Row label="Max image size (MB)"><Num value={s.limits.maxImageMb} min={1} max={50} onChange={(n) => set("limits", { maxImageMb: n })} /></Row>
           <Row label="Max video size (MB)"><Num value={s.limits.maxVideoMb} min={1} max={500} onChange={(n) => set("limits", { maxVideoMb: n })} /></Row>
-          <Row label="Anonymous account-age gate (hours)" desc="New accounts must wait this long before posting anonymously. 0 disables."><Num value={s.limits.anonAccountAgeHours} min={0} max={720} onChange={(n) => set("limits", { anonAccountAgeHours: n })} /></Row>
+          <Row label="Anonymous account-age gate (hours)" desc="New accounts must wait this long before posting or commenting anonymously. 0 disables."><Num value={s.limits.anonAccountAgeHours} min={0} max={720} onChange={(n) => set("limits", { anonAccountAgeHours: n })} /></Row>
           <Row label="Global requests / 15 min / IP"><Num value={s.limits.globalRequestsPer15Min} min={20} max={10000} onChange={(n) => set("limits", { globalRequestsPer15Min: n })} /></Row>
           <Row label="Posts / hour / user"><Num value={s.limits.postsPerHour} min={1} max={500} onChange={(n) => set("limits", { postsPerHour: n })} /></Row>
           <Row label="Anonymous posts / hour / user" desc="Kept stricter than identity posting."><Num value={s.limits.anonPostsPerHour} min={1} max={500} onChange={(n) => set("limits", { anonPostsPerHour: n })} /></Row>

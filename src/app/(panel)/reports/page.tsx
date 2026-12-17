@@ -46,7 +46,10 @@ function ReportCard({ r }: { r: Report }) {
   });
   const contentExists = r.targetType !== "user" && r.target.content != null;
   const postId = r.targetType === "post" ? r.targetId : r.target.postId;
-  const anonPost = r.targetType === "post" && r.target.visibility === "anonymous";
+  // Anonymous post or comment: nobody to ban until an audited lookup. Where that lookup goes:
+  const lookup = r.targetType === "post" && r.target.visibility === "anonymous"
+    ? `post=${r.targetId}`
+    : r.target.anon === "comment" ? `comment=${r.targetId}` : r.target.anon === "post" ? `post=${r.target.postId}` : null;
   const isUser = r.targetType === "user";
 
   return (
@@ -90,13 +93,13 @@ function ReportCard({ r }: { r: Report }) {
           <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Resolution note (optional, audit-logged)" maxLength={500} />
           <div className="flex flex-wrap gap-2">
             {!isUser && can("posts.moderate") && can("comments.moderate") && <Button size="sm" variant="destructive" disabled={m.isPending} onClick={() => m.mutate({ status: "actioned", action: "remove_content" })}><Trash2 /> Remove content</Button>}
-            {!anonPost && can("users.ban") && (
+            {!lookup && can("users.ban") && (
               <Button size="sm" variant="destructive" disabled={m.isPending} onClick={() => m.mutate({ status: "actioned", action: "ban_author" })}><Ban /> {isUser ? "Ban account" : "Ban author"}</Button>
             )}
             <Button size="sm" variant="outline" disabled={m.isPending} onClick={() => m.mutate({ status: "reviewed", action: "none" })}><Check /> Mark reviewed</Button>
             <Button size="sm" variant="ghost" disabled={m.isPending} onClick={() => m.mutate({ status: "dismissed", action: "none" })}><X /> Dismiss</Button>
             <div className="ml-auto flex gap-1">
-              {anonPost && isAdmin && <Button asChild size="sm" variant="ghost"><Link href={`/identity?post=${r.targetId}`}><Fingerprint /> Lookup</Link></Button>}
+              {lookup && isAdmin && <Button asChild size="sm" variant="ghost"><Link href={`/identity?${lookup}`}><Fingerprint /> Lookup</Link></Button>}
               {isUser && r.target.profile && <Button asChild size="sm" variant="ghost"><a href={`${FRONTEND}/profile/${r.target.profile}`} target="_blank" rel="noreferrer"><ExternalLink /> Open profile</a></Button>}
               {postId && <Button asChild size="sm" variant="ghost"><a href={`${FRONTEND}/post/${postId}`} target="_blank" rel="noreferrer"><ExternalLink /> Open</a></Button>}
             </div>

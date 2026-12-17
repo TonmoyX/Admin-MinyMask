@@ -6,7 +6,7 @@ import { AlertTriangle, Fingerprint, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Ago, PageHeader, RolePill, Spinner, StatusPill } from "@/components/admin/common";
+import { Ago, FilterChips, PageHeader, RolePill, Spinner, StatusPill } from "@/components/admin/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,28 +15,28 @@ import { errorMessage, post } from "@/lib/api";
 import { useAdminAuth } from "@/providers/providers";
 
 interface LookupResult {
-  postId: string;
   integrity: "verified";
   user: { id: string; username: string; displayName: string; email: string; role: string; isBanned: boolean; abuseScore: number; createdAt: string } | null;
 }
 
 function IdentityInner() {
   const { me } = useAdminAuth();
-  const initial = useSearchParams().get("post") ?? "";
-  const [postId, setPostId] = useState(initial);
+  const params = useSearchParams();
+  const [kind, setKind] = useState<"post" | "comment">(params.get("comment") ? "comment" : "post");
+  const [targetId, setTargetId] = useState(params.get("comment") ?? params.get("post") ?? "");
   const [reason, setReason] = useState("");
   const [code, setCode] = useState("");
   const [ack, setAck] = useState(false);
 
   const m = useMutation({
-    mutationFn: () => post<LookupResult>(`/admin/identity/${postId.trim()}`, { reason, mfaCode: code || undefined }),
+    mutationFn: () => post<LookupResult>(`/admin/identity/${kind === "comment" ? "comment/" : ""}${targetId.trim()}`, { reason, mfaCode: code || undefined }),
   });
 
-  const valid = /^[0-9a-f-]{36}$/i.test(postId.trim()) && reason.trim().length >= 10 && ack && (!me?.mfaEnabled || code.length === 6);
+  const valid = /^[0-9a-f-]{36}$/i.test(targetId.trim()) && reason.trim().length >= 10 && ack && (!me?.mfaEnabled || code.length === 6);
 
   return (
     <>
-      <PageHeader title="Identity lookup" desc="De-anonymise the author of an anonymous post. This is the most sensitive action on the platform." />
+      <PageHeader title="Identity lookup" desc="De-anonymise the author of an anonymous post or comment. This is the most sensitive action on the platform." />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <div className="space-y-4">
@@ -56,8 +56,9 @@ function IdentityInner() {
             onSubmit={(e) => { e.preventDefault(); if (valid) m.mutate(); }}
           >
             <div className="space-y-1.5">
-              <Label htmlFor="pid">Anonymous post ID</Label>
-              <Input id="pid" value={postId} onChange={(e) => setPostId(e.target.value)} placeholder="00000000-0000-0000-0000-000000000000" className="font-mono" />
+              <FilterChips value={kind} onChange={(v) => { setKind(v); m.reset(); }} options={[{ v: "post", label: "Post" }, { v: "comment", label: "Comment" }]} />
+              <Label htmlFor="pid" className="pt-2">Anonymous {kind} ID</Label>
+              <Input id="pid" value={targetId} onChange={(e) => setTargetId(e.target.value)} placeholder="00000000-0000-0000-0000-000000000000" className="font-mono" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="why">Legal / policy justification</Label>

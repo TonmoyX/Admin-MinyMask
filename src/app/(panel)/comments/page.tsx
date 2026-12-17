@@ -1,7 +1,8 @@
 "use client";
 
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, RotateCcw, Search, Trash2 } from "lucide-react";
+import { ExternalLink, Fingerprint, RotateCcw, Search, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Ago, FilterChips, PageHeader, Pagination, ReasonDialog, Spinner, StatusPill } from "@/components/admin/common";
@@ -15,8 +16,10 @@ import { PurgeButton } from "@/components/admin/purge";
 
 const FRONTEND = process.env.NEXT_PUBLIC_FRONTEND_URL ?? "http://localhost:3000";
 
+const anonLabel = (c: AdminComment) => (c.anon === "comment" ? "Anonymous" : "Anonymous (post author)");
+
 export default function CommentsPage() {
-  const { can } = useAdminAuth();
+  const { can, isAdmin } = useAdminAuth();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
@@ -48,7 +51,7 @@ export default function CommentsPage() {
               <TableHead className="hidden sm:table-cell">Author</TableHead>
               <TableHead className="hidden sm:table-cell">Status</TableHead>
               <TableHead className="hidden md:table-cell">When</TableHead>
-              <TableHead className="w-24" />
+              <TableHead className="w-32" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -56,12 +59,15 @@ export default function CommentsPage() {
             {data?.items.map((c) => (
               <TableRow key={c.id}>
                 <TableCell className="max-w-md"><p className="line-clamp-2 text-sm whitespace-normal">{c.content}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground sm:hidden">{c.author ? `@${c.author}` : "Anonymous (post author)"} · {c.isRemoved ? "removed" : "live"}</p></TableCell>
-                <TableCell className="hidden text-sm sm:table-cell">{c.author ? `@${c.author}` : <span className="text-anon">Anonymous (post author)</span>}</TableCell>
+                  <p className="mt-0.5 text-xs text-muted-foreground sm:hidden">{c.author ? `@${c.author}` : anonLabel(c)} · {c.isRemoved ? "removed" : "live"}</p></TableCell>
+                <TableCell className="hidden text-sm sm:table-cell">{c.author ? `@${c.author}` : <span className="text-anon">{anonLabel(c)}</span>}</TableCell>
                 <TableCell className="hidden sm:table-cell"><StatusPill status={c.isRemoved ? "removed" : "live"} /></TableCell>
                 <TableCell className="hidden md:table-cell"><Ago date={c.createdAt} /></TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
+                    {isAdmin && c.anon && (
+                      <Button asChild variant="ghost" size="icon-sm"><Link href={c.anon === "comment" ? `/identity?comment=${c.id}` : `/identity?post=${c.postId}`} aria-label="Identity lookup" title="Identity lookup"><Fingerprint /></Link></Button>
+                    )}
                     <Button asChild variant="ghost" size="icon-sm"><a href={`${FRONTEND}/post/${c.postId}`} target="_blank" rel="noreferrer" aria-label="Open post"><ExternalLink /></a></Button>
                     {!can("comments.moderate") ? null : c.isRemoved ? (
                       <Button variant="ghost" size="icon-sm" aria-label="Restore" onClick={() => post(`/moderation/comments/${c.id}/restore`).then(() => { toast.success("Restored"); refresh(); }).catch((e) => toast.error(errorMessage(e)))}><RotateCcw /></Button>
