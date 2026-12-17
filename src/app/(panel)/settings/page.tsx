@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Gauge, Globe, Save, Shield, Smartphone, Sparkles, ToggleLeft, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AiLimits, type AiLimitsData } from "@/components/admin/ai-limits";
 import { PageHeader, Spinner } from "@/components/admin/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,6 +56,8 @@ type AiStats = {
   today: { requests: number; users: number; capped: number; pictures?: number };
   last7Days: { day: string; requests: number; users: number }[];
   saved: { chats: number; messages: number; owners: number };
+  /** Missing on older APIs, null without a Groq key */
+  limits?: AiLimitsData | null;
 };
 
 /** Usage at a glance — counts only; nobody's chat text or pictures are ever shown. */
@@ -90,6 +93,7 @@ function AiUsage() {
           </div>
         ))}
       </div>
+      {data.limits && <AiLimits data={data.limits} pictures={data.pictures !== false} />}
       <div>
         <p className="mb-2 text-xs font-medium text-muted-foreground">Requests, last 7 days</p>
         <div className="flex h-24 items-end gap-2">
@@ -261,8 +265,8 @@ function SettingsForm({ saved }: { saved: Settings }) {
                   <Switch checked={ai.autoReplyEnabled} onCheckedChange={(v) => setAi({ autoReplyEnabled: v })} />
                 </Row>
                 <Row label="Wait before an AI reply (seconds)" desc="Gives the person time to answer first."><Num value={ai.autoReplyWaitSeconds} min={10} max={1800} step={10} onChange={(n) => setAi({ autoReplyWaitSeconds: n })} /></Row>
-                <Row label="AI replies per person per day" desc="Over all their chats. Written by a Cloudflare model (its free plan covers roughly 300 a day for the whole site, shared with pictures), with the chat model below as backup."><Num value={ai.autoRepliesPerDay} min={0} max={500} onChange={(n) => setAi({ autoRepliesPerDay: n })} /></Row>
-                <Row label="Chat model" desc="Groq model id for replies and anonymity checks."><Input value={ai.chatModel} maxLength={80} onChange={(e) => setAi({ chatModel: e.target.value })} /></Row>
+                <Row label="AI replies per person per day" desc="Over all their chats. Written by Gemma on Cloudflare; the free plan covers roughly 500 a day for the whole site, shared with pictures and the AI chat page."><Num value={ai.autoRepliesPerDay} min={0} max={500} onChange={(n) => setAi({ autoRepliesPerDay: n })} /></Row>
+                <Row label="Chat model" desc="Groq model id for the AI chat page and anonymity checks. Gemma on Cloudflare takes over while it's used up."><Input value={ai.chatModel} maxLength={80} onChange={(e) => setAi({ chatModel: e.target.value })} /></Row>
                 <Row label="Picture reader" desc="Groq vision model that reads attached pictures."><Input value={ai.visionModel} maxLength={80} onChange={(e) => setAi({ visionModel: e.target.value })} /></Row>
                 <Row label="Picture maker" desc="Cloudflare Workers AI model id that creates pictures."><Input value={ai.imageModel} maxLength={80} onChange={(e) => setAi({ imageModel: e.target.value })} /></Row>
                 <Row label="Max reply length (tokens)" desc="Longer replies use more of the provider's free quota."><Num value={ai.maxReplyTokens} min={200} max={8000} step={100} onChange={(n) => setAi({ maxReplyTokens: n })} /></Row>
