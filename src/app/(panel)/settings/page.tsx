@@ -257,11 +257,11 @@ function SettingsForm({ saved }: { saved: Settings }) {
                 <Row label="Anonymity check" desc="“Could this reveal who you are?” button on anonymous drafts.">
                   <Switch checked={ai.anonCheckEnabled} onCheckedChange={(v) => setAi({ anonCheckEnabled: v })} />
                 </Row>
-                <Row label="AI reply when away" desc="People can let the AI answer their one-to-one chats while they aren't using MinyMask. Off for everyone until they turn it on; messages are marked “AI reply”.">
+                <Row label="AI reply when away" desc="People can let the AI answer their one-to-one chats while they aren't using MinyMask. Off for everyone until they turn it on; messages carry a small ✨ (“AI reply”).">
                   <Switch checked={ai.autoReplyEnabled} onCheckedChange={(v) => setAi({ autoReplyEnabled: v })} />
                 </Row>
                 <Row label="Wait before an AI reply (seconds)" desc="Gives the person time to answer first."><Num value={ai.autoReplyWaitSeconds} min={10} max={1800} step={10} onChange={(n) => setAi({ autoReplyWaitSeconds: n })} /></Row>
-                <Row label="AI replies per person per day" desc="Over all their chats. They share the Groq quota with the assistant."><Num value={ai.autoRepliesPerDay} min={0} max={500} onChange={(n) => setAi({ autoRepliesPerDay: n })} /></Row>
+                <Row label="AI replies per person per day" desc="Over all their chats. Written by a Cloudflare model (its free plan covers roughly 300 a day for the whole site, shared with pictures), with the chat model below as backup."><Num value={ai.autoRepliesPerDay} min={0} max={500} onChange={(n) => setAi({ autoRepliesPerDay: n })} /></Row>
                 <Row label="Chat model" desc="Groq model id for replies and anonymity checks."><Input value={ai.chatModel} maxLength={80} onChange={(e) => setAi({ chatModel: e.target.value })} /></Row>
                 <Row label="Picture reader" desc="Groq vision model that reads attached pictures."><Input value={ai.visionModel} maxLength={80} onChange={(e) => setAi({ visionModel: e.target.value })} /></Row>
                 <Row label="Picture maker" desc="Cloudflare Workers AI model id that creates pictures."><Input value={ai.imageModel} maxLength={80} onChange={(e) => setAi({ imageModel: e.target.value })} /></Row>
