@@ -44,6 +44,12 @@ const NO_APP: NonNullable<Settings["app"]> = {
   latestVersionCode: 0, latestVersionName: "", minVersionCode: 0, apkUrl: null, releaseNotes: "", installUrl: null,
   showOnLogin: true, showOnFeed: true, showOnMenu: true, installTitle: "Get the Android app", installText: "Be no one. Anonymous posts and group chats, private AI, messages and calls.",
 };
+/** Where an iPhone can install from: the App Store or TestFlight. Apple allows nothing else (an .ipa file does nothing). */
+const isAppleLink = (url: string) => /^https:\/\/(apps\.apple\.com|testflight\.apple\.com)\//i.test(url);
+const NO_IOS: NonNullable<Settings["appIos"]> = {
+  latestBuild: 0, latestVersionName: "", minBuild: 0, updateUrl: null, releaseNotes: "", installUrl: null,
+  showOnLogin: true, showOnFeed: true, showOnMenu: true, installTitle: "Get the iPhone app", installText: "Be no one. Anonymous posts and group chats, private AI, messages and calls.",
+};
 const NO_AI: NonNullable<Settings["ai"]> = {
   enabled: true, perDay: 20, imagesEnabled: true, maxImagesPerMessage: 4, voiceEnabled: true, anonCheckEnabled: true,
   chatModel: "openai/gpt-oss-120b", visionModel: "qwen/qwen3.8-27b", maxReplyTokens: 1500,
@@ -114,7 +120,7 @@ function AiUsage() {
 
 function SettingsForm({ saved }: { saved: Settings }) {
   const qc = useQueryClient();
-  const [s, setS] = useState<Settings>(() => ({ ...structuredClone(saved), app: { ...NO_APP, ...saved.app }, ai: { ...NO_AI, ...saved.ai } }));
+  const [s, setS] = useState<Settings>(() => ({ ...structuredClone(saved), app: { ...NO_APP, ...saved.app }, appIos: { ...NO_IOS, ...saved.appIos }, ai: { ...NO_AI, ...saved.ai } }));
   const [word, setWord] = useState("");
 
   const save = useMutation({
@@ -128,7 +134,7 @@ function SettingsForm({ saved }: { saved: Settings }) {
   const saveBar = (k: keyof Settings) => (
     <div className="flex justify-end pt-4">
       <Button onClick={() => save.mutate({ [k]: s[k] } as Partial<Settings>)} disabled={!dirty(k) || save.isPending}>
-        {save.isPending ? <Spinner /> : <Save />} Save {k}
+        {save.isPending ? <Spinner /> : <Save />} Save {k === "appIos" ? "iPhone app" : k}
       </Button>
     </div>
   );
@@ -144,6 +150,7 @@ function SettingsForm({ saved }: { saved: Settings }) {
           <TabsTrigger value="moderation"><Shield /> Moderation</TabsTrigger>
           <TabsTrigger value="ai"><Sparkles /> AI</TabsTrigger>
           <TabsTrigger value="app"><Smartphone /> Android app</TabsTrigger>
+          <TabsTrigger value="appIos"><Smartphone /> iPhone app</TabsTrigger>
         </TabsList>
 
         <TabsContent value="site" className="rounded-xl border bg-card px-5 py-2">
@@ -315,6 +322,46 @@ function SettingsForm({ saved }: { saved: Settings }) {
                 <Row label="Card title"><Input value={app.installTitle} maxLength={40} placeholder="Get the Android app" onChange={(e) => setApp({ installTitle: e.target.value })} /></Row>
                 <Row label="Card text" desc="One short line under the title. Optional."><Input value={app.installText} maxLength={120} onChange={(e) => setApp({ installText: e.target.value })} /></Row>
                 {saveBar("app")}
+              </>
+            );
+          })()}
+        </TabsContent>
+
+        <TabsContent value="appIos" className="rounded-xl border bg-card px-5 py-2">
+          {(() => {
+            if (!saved.appIos) return <p className="py-6 text-sm text-muted-foreground">The server has to be updated first.</p>;
+            const app = s.appIos ?? NO_IOS;
+            const setApp = (patch: Partial<typeof app>) => set("appIos", patch);
+            const wrongLink = (
+              <p className="my-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+                iPhones can only install from the App Store (apps.apple.com) or TestFlight (testflight.apple.com). This link won&apos;t work for people.
+              </p>
+            );
+            return (
+              <>
+                <h3 className="pt-5 text-sm font-semibold">App update: people who already have the app</h3>
+                <p className="border-b pt-1 pb-4 text-sm text-muted-foreground">
+                  Set the new <b>build number</b> and the app&apos;s <b>App Store</b> or <b>TestFlight</b> page. Older builds get an
+                  &quot;Update available&quot; prompt that opens it. Do this only once Apple has released the build: before that, people
+                  find nothing new there. Small fixes reach everyone automatically (over-the-air).
+                </p>
+                <Row label="Latest build number" desc="The build number of the new version (Expo build page → Build number). 0 = nothing published."><Num value={app.latestBuild} min={0} max={1000000} onChange={(n) => setApp({ latestBuild: n })} /></Row>
+                <Row label="Version name" desc="Shown to people, e.g. 1.0.5."><Input value={app.latestVersionName} maxLength={20} placeholder="1.0.0" onChange={(e) => setApp({ latestVersionName: e.target.value })} /></Row>
+                <Row label="Update link" desc="What “Update” opens: the App Store or TestFlight page."><Input value={app.updateUrl ?? ""} placeholder="https://apps.apple.com/app/id…" onChange={(e) => setApp({ updateUrl: e.target.value.trim() || null })} /></Row>
+                {app.updateUrl && !isAppleLink(app.updateUrl) && wrongLink}
+                <Row label="What's new" desc="Shown in the update prompt."><Textarea value={app.releaseNotes} maxLength={1000} onChange={(e) => setApp({ releaseNotes: e.target.value })} /></Row>
+                <Row label="Force update below build number" desc="Builds older than this must update before they can use the app (for breaking changes). 0 = never force."><Num value={app.minBuild} min={0} max={1000000} onChange={(n) => setApp({ minBuild: n })} /></Row>
+                <h3 className="pt-8 text-sm font-semibold">Website install: new people</h3>
+                <p className="border-b pt-1 pb-4 text-sm text-muted-foreground">The &quot;Get the iPhone app&quot; card on the website, next to the Android one.</p>
+                <Row label="Install link" desc="What the card opens: the App Store page or a TestFlight invitation. Leave empty to use the update link above."><Input value={app.installUrl ?? ""} placeholder={app.updateUrl ?? "https://testflight.apple.com/join/…"} onChange={(e) => setApp({ installUrl: e.target.value.trim() || null })} /></Row>
+                {app.installUrl && !isAppleLink(app.installUrl) && wrongLink}
+                {!app.installUrl && !app.updateUrl && <p className="border-b py-4 text-sm text-muted-foreground">No link yet, so the card is hidden.</p>}
+                <Row label="Show on the log-in page" desc="Under “Create new account”."><Switch checked={app.showOnLogin} onCheckedChange={(v) => setApp({ showOnLogin: v })} /></Row>
+                <Row label="Show beside the feed" desc="Left side, under the feed filter (computers and large tablets)."><Switch checked={app.showOnFeed} onCheckedChange={(v) => setApp({ showOnFeed: v })} /></Row>
+                <Row label="Show in the phone menu" desc="Opens from the profile icon in the bottom bar, under the profile card."><Switch checked={app.showOnMenu} onCheckedChange={(v) => setApp({ showOnMenu: v })} /></Row>
+                <Row label="Card title"><Input value={app.installTitle} maxLength={40} placeholder="Get the iPhone app" onChange={(e) => setApp({ installTitle: e.target.value })} /></Row>
+                <Row label="Card text" desc="One short line under the title. Optional."><Input value={app.installText} maxLength={120} onChange={(e) => setApp({ installText: e.target.value })} /></Row>
+                {saveBar("appIos")}
               </>
             );
           })()}

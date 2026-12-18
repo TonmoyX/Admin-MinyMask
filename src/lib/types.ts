@@ -199,4 +199,9 @@ export interface Settings {
     latestVersionCode: number; latestVersionName: string; minVersionCode: number; apkUrl: string | null; releaseNotes: string;
     installUrl: string | null; showOnLogin: boolean; showOnFeed: boolean; showOnMenu: boolean; installTitle: string; installText: string;
   };
+  /** The same for the iPhone app (missing on older APIs) */
+  appIos?: {
+    latestBuild: number; latestVersionName: string; minBuild: number; updateUrl: string | null; releaseNotes: string;
+    installUrl: string | null; showOnLogin: boolean; showOnFeed: boolean; showOnMenu: boolean; installTitle: string; installText: string;
+  };
 }
