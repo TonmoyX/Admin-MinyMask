@@ -38,7 +38,8 @@ export default function SettingsPage() {
   return <SettingsForm saved={data} />;
 }
 
-const isApk = (url: string) => /\.apk($|\?)/i.test(url);
+/** Links people can install from: an .apk, or the app's Play Store page. */
+const isApk = (url: string) => /\.apk($|\?)/i.test(url) || /^https:\/\/play\.google\.com\/store\/apps\//i.test(url);
 const NO_APP: NonNullable<Settings["app"]> = {
   latestVersionCode: 0, latestVersionName: "", minVersionCode: 0, apkUrl: null, releaseNotes: "", installUrl: null,
   showOnLogin: true, showOnFeed: true, showOnMenu: true, installTitle: "Get the Android app", installText: "Be no one. Anonymous posts and group chats, private AI, messages and calls.",
@@ -285,23 +286,23 @@ function SettingsForm({ saved }: { saved: Settings }) {
               <>
                 <h3 className="pt-5 text-sm font-semibold">App update: people who already have the app</h3>
                 <p className="border-b pt-1 pb-4 text-sm text-muted-foreground">
-                  Publish a new APK: copy its <b>version code</b> and <b>.apk link</b> from the Expo build page and save. Everyone on an older
-                  build gets an &quot;Update available&quot; prompt in the app and can download and install it from there. Small fixes reach the
-                  app automatically (over-the-air) and don&apos;t need anything here.
+                  For people who installed the app from an APK: set the new <b>version code</b> and a link, either the <b>.apk</b> (Expo build
+                  page) or the app&apos;s <b>Play Store page</b>. Older builds get an &quot;Update available&quot; prompt that opens it. People who
+                  installed from Google Play are updated by Google and never see this. Small fixes reach everyone automatically (over-the-air).
                 </p>
-                <Row label="Latest version code" desc="The build number of the new APK (Expo build page → Version code). 0 = nothing published."><Num value={app.latestVersionCode} min={0} max={1000000} onChange={(n) => setApp({ latestVersionCode: n })} /></Row>
+                <Row label="Latest version code" desc="The build number of the new version (Expo build page → Version code). 0 = nothing published."><Num value={app.latestVersionCode} min={0} max={1000000} onChange={(n) => setApp({ latestVersionCode: n })} /></Row>
                 <Row label="Version name" desc="Shown to people, e.g. 1.0.5."><Input value={app.latestVersionName} maxLength={20} placeholder="1.0.0" onChange={(e) => setApp({ latestVersionName: e.target.value })} /></Row>
-                <Row label="Update link" desc="The app downloads this file to update itself. Direct https:// link to the .apk (Expo build page → Application archive)."><Input value={app.apkUrl ?? ""} placeholder="https://expo.dev/artifacts/eas/….apk" onChange={(e) => setApp({ apkUrl: e.target.value.trim() || null })} /></Row>
+                <Row label="Update link" desc="What “Update” opens: a direct https:// link to the .apk (Expo build page → Application archive) or the Play Store page."><Input value={app.apkUrl ?? ""} placeholder="https://expo.dev/artifacts/eas/….apk" onChange={(e) => setApp({ apkUrl: e.target.value.trim() || null })} /></Row>
                 {app.apkUrl && !isApk(app.apkUrl) && (
                   <p className="my-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
-                    This link opens a page, not an .apk file, so the app can&apos;t update from it. Use the direct link ending in .apk.
+                    This link is neither an .apk file nor a Play Store page, so people can&apos;t update from it.
                   </p>
                 )}
                 <Row label="What's new" desc="Shown in the update prompt."><Textarea value={app.releaseNotes} maxLength={1000} onChange={(e) => setApp({ releaseNotes: e.target.value })} /></Row>
                 <Row label="Force update below version code" desc="Builds older than this must update before they can use the app (for breaking changes). 0 = never force."><Num value={app.minVersionCode} min={0} max={1000000} onChange={(n) => setApp({ minVersionCode: n })} /></Row>
                 <h3 className="pt-8 text-sm font-semibold">Website install: new people</h3>
                 <p className="border-b pt-1 pb-4 text-sm text-muted-foreground">The &quot;Get the Android app&quot; card on the website.</p>
-                <Row label="Install link" desc="What the card downloads. Leave empty to use the update link above."><Input value={app.installUrl ?? ""} placeholder={app.apkUrl ?? "https://….apk"} onChange={(e) => setApp({ installUrl: e.target.value.trim() || null })} /></Row>
+                <Row label="Install link" desc="What the card opens: the .apk or the Play Store page. Leave empty to use the update link above."><Input value={app.installUrl ?? ""} placeholder={app.apkUrl ?? "https://….apk"} onChange={(e) => setApp({ installUrl: e.target.value.trim() || null })} /></Row>
                 {app.installUrl && !isApk(app.installUrl) && (
                   <p className="my-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
                     This link opens a page. People will have to find the download there; a direct link ending in .apk downloads right away.
