@@ -48,7 +48,7 @@ export interface AdminUserDetail extends AdminUser {
 export interface AdminPost {
   id: string;
   content: string;
-  media: { url: string; type: "image" | "video" }[];
+  media: { url: string; type: "image" | "video" | "audio" }[];
   visibility: "identity" | "anonymous";
   likesCount: number;
   commentsCount: number;
@@ -117,7 +117,7 @@ export interface AuditLog {
 export interface MediaItem {
   id: string;
   url: string;
-  kind: "image" | "video";
+  kind: "image" | "video" | "audio";
   mime: string;
   size: number;
   status: string;
@@ -149,6 +149,7 @@ export interface Settings {
     mediaUploadsEnabled: boolean;
     messagingEnabled: boolean;
     videoUploadsEnabled: boolean;
+    voicePostsEnabled: boolean;
     requireEmailVerification: boolean;
     maintenanceMode: boolean;
     maintenanceMessage: string;

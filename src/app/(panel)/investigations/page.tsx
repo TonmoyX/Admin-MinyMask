@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Ago, MiniAvatar, PageHeader, Pagination, Spinner } from "@/components/admin/common";
+import { Ago, MiniAvatar, PageHeader, Pagination, Spinner, VoiceClip } from "@/components/admin/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -457,7 +457,7 @@ function AnonPosts({ caseId }: { caseId: string }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={x.url} alt="" className="size-24 rounded-md object-cover" />
                 </a>
-              ) : (
+              ) : x.type === "audio" ? <VoiceClip key={i} src={x.url} /> : (
                 <a key={i} href={x.url} target="_blank" rel="noreferrer" className="rounded-md border px-2 py-1 text-xs text-primary hover:underline">video</a>
               ))}
             </div>

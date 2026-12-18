@@ -23,6 +23,11 @@ export function PageHeader({ title, desc, children }: { title: string; desc?: st
   );
 }
 
+/** A voice note: plays here, loaded only when played. */
+export function VoiceClip({ src, className }: { src: string; className?: string }) {
+  return <audio src={src} controls preload="none" aria-label="Voice note" className={cn("h-10 w-72 max-w-full", className)} />;
+}
+
 export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cn("size-4 animate-spin", className)} />;
 }

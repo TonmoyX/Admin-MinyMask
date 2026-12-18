@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Cloud, ExternalLink, HardDrive, Trash2, Video } from "lucide-react";
+import { Cloud, ExternalLink, HardDrive, Mic, Trash2, Video } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Ago, bytes, FilterChips, PageHeader, Pagination, Spinner } from "@/components/admin/common";
@@ -17,7 +17,7 @@ import { useAdminAuth } from "@/providers/providers";
 export default function MediaPage() {
   const { can } = useAdminAuth();
   const qc = useQueryClient();
-  const [kind, setKind] = useState<"all" | "image" | "video">("all");
+  const [kind, setKind] = useState<"all" | "image" | "video" | "audio">("all");
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState<MediaItem | null>(null);
 
@@ -29,14 +29,14 @@ export default function MediaPage() {
 
   return (
     <>
-      <PageHeader title="Media library" desc="Images and videos uploaded by members.">
+      <PageHeader title="Media library" desc="Images, videos and voice posts uploaded by members.">
         {data && (
           <span className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm">
             {data.driver === "r2" ? <Cloud className="size-4 text-orange-400" /> : <HardDrive className="size-4" />}
             {data.driver === "r2" ? "Cloudflare R2" : "Local disk"} · {bytes(data.totalBytes)}
           </span>
         )}
-        <FilterChips value={kind} onChange={(v) => { setKind(v); setPage(1); }} options={[{ v: "all", label: "All" }, { v: "image", label: "Images" }, { v: "video", label: "Videos" }]} />
+        <FilterChips value={kind} onChange={(v) => { setKind(v); setPage(1); }} options={[{ v: "all", label: "All" }, { v: "image", label: "Images" }, { v: "video", label: "Videos" }, { v: "audio", label: "Voice posts" }]} />
       </PageHeader>
       {isLoading && <Spinner className="mx-auto mt-10 size-6" />}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
@@ -48,6 +48,8 @@ export default function MediaPage() {
                   <video src={m.url} className="size-full object-cover" muted preload="metadata" />
                   <Video className="absolute top-2 left-2 size-4 drop-shadow" />
                 </>
+              ) : m.kind === "audio" ? (
+                <div className="grid size-full place-items-center text-muted-foreground"><Mic className="size-10" /></div>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={m.url} alt="" loading="lazy" className="size-full object-cover" />

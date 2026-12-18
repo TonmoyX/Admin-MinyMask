@@ -180,6 +180,7 @@ function SettingsForm({ saved }: { saved: Settings }) {
             ["mediaUploadsEnabled", "Media uploads", "Allow image/video uploads (Cloudflare R2)."],
             ["messagingEnabled", "Direct messages", "Allow members to send private messages and create group chats."],
             ["videoUploadsEnabled", "Video uploads", "Allow video attachments on posts."],
+            ["voicePostsEnabled", "Voice posts", "Members can record a voice note (up to 5 minutes) into a post, with their name or anonymously. Needs Media uploads on. Turning this off stops new ones; voice posts already published stay."],
             ["requireEmailVerification", "Require verified email", "Members must verify their email before posting or commenting."],
             ["maintenanceMode", "Maintenance mode", "Non-staff see a maintenance page and cannot post."],
           ] as const).map(([k, label, desc]) => (

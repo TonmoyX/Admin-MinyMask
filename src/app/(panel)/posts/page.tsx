@@ -5,7 +5,7 @@ import { ExternalLink, Fingerprint, MoreHorizontal, RotateCcw, Search, Trash2 } 
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Ago, FilterChips, humanize, PageHeader, Pagination, ReasonDialog, Spinner, StatusPill, VisibilityPill } from "@/components/admin/common";
+import { Ago, FilterChips, humanize, PageHeader, Pagination, ReasonDialog, Spinner, StatusPill, VisibilityPill, VoiceClip } from "@/components/admin/common";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -61,10 +61,10 @@ export default function PostsPage() {
                   {p.reportsCount > 0 && <Badge variant="outline" className="border-warning/40 text-[10px] text-warning">{p.reportsCount} reports</Badge>}
                   <span className="ml-auto"><Ago date={p.createdAt} /></span>
                 </div>
-                <p className="line-clamp-3 text-sm whitespace-pre-wrap">{p.content || <i className="text-muted-foreground">(media only)</i>}</p>
+                <p className="line-clamp-3 text-sm whitespace-pre-wrap">{p.content || <i className="text-muted-foreground">{p.media.some((m) => m.type === "audio") ? "(voice post)" : "(media only)"}</i>}</p>
                 {p.media.length > 0 && (
-                  <div className="mt-2 flex gap-1.5">
-                    {p.media.map((m) => m.type === "video"
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {p.media.map((m) => m.type === "audio" ? <VoiceClip key={m.url} src={m.url} /> : m.type === "video"
                       ? <video key={m.url} src={m.url} className="size-16 rounded-md bg-black object-cover" muted />
                       // eslint-disable-next-line @next/next/no-img-element
                       : <img key={m.url} src={m.url} alt="" className="size-16 rounded-md object-cover" />)}

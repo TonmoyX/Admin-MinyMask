@@ -6,7 +6,7 @@ import { Ban, Check, ExternalLink, Fingerprint, Flag, Trash2, X } from "lucide-r
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Ago, FilterChips, PageHeader, Pagination, Spinner, StatusPill, VisibilityPill } from "@/components/admin/common";
+import { Ago, FilterChips, PageHeader, Pagination, Spinner, StatusPill, VisibilityPill, VoiceClip } from "@/components/admin/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,8 +80,8 @@ function ReportCard({ r }: { r: Report }) {
         </div>
         <p className="text-sm whitespace-pre-wrap">{r.target.content ?? <i className="text-muted-foreground">Content deleted</i>}</p>
         {r.target.media && r.target.media.length > 0 && (
-          <div className="mt-2 flex gap-1.5">
-            {r.target.media.map((m) => m.type === "video"
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {r.target.media.map((m) => m.type === "audio" ? <VoiceClip key={m.url} src={m.url} /> : m.type === "video"
               ? <video key={m.url} src={m.url} className="size-20 rounded-md bg-black object-cover" controls />
               // eslint-disable-next-line @next/next/no-img-element
               : <img key={m.url} src={m.url} alt="" className="size-20 rounded-md object-cover" />)}
